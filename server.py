@@ -4,6 +4,7 @@ from fastapi import FastAPI, HTTPException, Request, Header
 from fastapi.responses import HTMLResponse, FileResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 import geonamescache, httpx
+from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "engine"))
@@ -34,6 +35,12 @@ def db():
     c = sqlite3.connect(os.path.join(DATA, "orders.db"), check_same_thread=False)
     c.execute("""create table if not exists orders (id text primary key, type text, input text, preview text,
                  status text, done int, total int, payment_id text, created real, ip text, error text)""")
+    cols = [r[1] for r in c.execute("pragma table_info(orders)")]
+    if "amount" not in cols:
+        c.execute("alter table orders add column amount real")
+    if "paid_at" not in cols:
+        c.execute("alter table orders add column paid_at real")
+    c.commit()
     return c
 
 DB = db()
@@ -189,25 +196,61 @@ def cleanup():
             pass
     q("delete from orders where created<?", cutoff)
 
+def _paid_rows(month=None):
+    rows = q("select id,type,input,status,coalesce(paid_at,created),payment_id,amount from orders where status!='preview' order by coalesce(paid_at,created) desc")
+    out = []
+    for oid, t, inp, st, when, pid, amt in rows:
+        d = dt.datetime.fromtimestamp(when, dt.timezone.utc).astimezone(ZoneInfo("Europe/London"))
+        if month and d.strftime("%Y-%m") != month:
+            continue
+        out.append({"id": oid, "type": t, "input": json.loads(inp), "status": st, "date": d, "payment_id": pid or "", "amount": amt})
+    return out
+
+
 @app.get("/admin", response_class=HTMLResponse)
 def admin(key: str = ""):
     """Bex's order list: bookmark /admin?key=YOUR_SECRET"""
     check_secret(key)
-    rows = q("select id,type,input,status,created,payment_id from orders where status!='preview' order by created desc limit 300")
+    rows = _paid_rows()
     week = q("select count(*) from orders where created>?", time.time() - 7 * 86400)[0][0]
     tr = ""
-    for oid, t, inp, st, cr, pid in rows:
-        i = json.loads(inp)
-        when = dt.datetime.fromtimestamp(cr, dt.timezone.utc).astimezone().strftime("%d %b %Y %H:%M")
-        dl = f'<a href="/api/download/{oid}">PDF</a>' if st == "ready" else ""
-        tr += (f"<tr><td>{when}</td><td>{NAMES[t]}</td><td>£{PRICES[t]}</td><td>{i.get('name','')}</td><td>{i.get('email','')}</td>"
-               f"<td>{ {'ready': '✅ Delivered', 'writing': '✍️ Writing', 'error': '⚠️ Problem'}.get(st, st)}</td><td>{dl}</td></tr>")
-    total = sum(PRICES[r[1]] for r in rows)
+    for r in rows[:300]:
+        i = r["input"]
+        dl = f'<a href="/api/download/{r["id"]}">PDF</a>' if r["status"] == "ready" else ""
+        amt = f"£{r['amount']:.2f}" if r["amount"] is not None else "not recorded"
+        tr += (f"<tr><td>{r['date']:%d %b %Y %H:%M}</td><td>{NAMES[r['type']]}</td><td>{amt}</td><td>{i.get('name','')}</td><td>{i.get('email','')}</td>"
+               f"<td>{ {'ready': '✅ Delivered', 'writing': '✍️ Writing', 'error': '⚠️ Problem'}.get(r['status'], r['status'])}</td><td>{dl}</td></tr>")
+    total = sum(r["amount"] or 0 for r in rows)
+    months = sorted({r["date"].strftime("%Y-%m") for r in rows}, reverse=True)
+    links = " ".join(f'<a class="btn" href="/admin/month.csv?key={key}&month={m}">⬇ {dt.datetime.strptime(m, "%Y-%m"):%B %Y}</a>' for m in months) or "Downloads appear here once you have sales."
     return f"""<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Star Report Orders</title>
-<style>body{{font-family:Georgia,serif;background:#f6eefa;color:#2d2433;padding:20px}}h1{{color:#8a2be2}}table{{border-collapse:collapse;width:100%;background:#fff}}
-th{{background:#f7a8dc;text-align:left;padding:8px}}td{{padding:7px 8px;border-bottom:1px solid #ecdcef;font-size:14px}}.box{{background:#fff;padding:12px 16px;border-radius:12px;display:inline-block;margin:0 10px 16px 0}}</style>
-<h1>Star Report Orders</h1><div class="box"><b>{len(rows)}</b> paid readings</div><div class="box"><b>£{total}</b> in sales</div><div class="box"><b>{week}</b> sneak peeks in the last 7 days</div>
-<table><tr><th>Date</th><th>Reading</th><th>Price</th><th>Name</th><th>Email</th><th>Status</th><th></th></tr>{tr or '<tr><td colspan=7>No orders yet</td></tr>'}</table>"""
+<style>body{{font-family:Georgia,serif;background:#f6eefa;color:#2d2433;padding:20px}}h1{{color:#8a2be2}}h2{{color:#8a2be2;font-size:20px}}table{{border-collapse:collapse;width:100%;background:#fff}}
+th{{background:#f7a8dc;text-align:left;padding:8px}}td{{padding:7px 8px;border-bottom:1px solid #ecdcef;font-size:14px}}.box{{background:#fff;padding:12px 16px;border-radius:12px;display:inline-block;margin:0 10px 16px 0}}
+.btn{{display:inline-block;background:#e04fa8;color:#fff;text-decoration:none;padding:8px 14px;border-radius:20px;margin:0 8px 8px 0}}</style>
+<h1>Star Report Orders</h1><div class="box"><b>{len(rows)}</b> paid readings</div><div class="box"><b>£{total:.2f}</b> in sales</div><div class="box"><b>{week}</b> sneak peeks in the last 7 days</div>
+<h2>Monthly spreadsheets for your accounts</h2><p>{links}</p>
+<table><tr><th>Date</th><th>Reading</th><th>Paid</th><th>Name</th><th>Email</th><th>Status</th><th></th></tr>{tr or '<tr><td colspan=7>No orders yet</td></tr>'}</table>"""
+
+
+@app.get("/admin/month.csv")
+def admin_csv(key: str = "", month: str = ""):
+    check_secret(key)
+    if not re.fullmatch(r"\d{4}-\d{2}", month):
+        raise HTTPException(400, "Month should look like 2026-11")
+    import csv, io
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["Date paid (UK time)", "Reading", "Amount paid (GBP)", "Customer name", "Customer email", "Wix payment ID", "Status"])
+    rows = sorted(_paid_rows(month), key=lambda r: r["date"])
+    for r in rows:
+        w.writerow([r["date"].strftime("%d/%m/%Y %H:%M"), NAMES[r["type"]], f"{r['amount']:.2f}" if r["amount"] is not None else "",
+                    r["input"].get("name", ""), r["input"].get("email", ""), r["payment_id"],
+                    {"ready": "Delivered", "writing": "Writing", "error": "Problem"}.get(r["status"], r["status"])])
+    w.writerow([])
+    w.writerow(["Total", "", f"{sum(r['amount'] or 0 for r in rows):.2f}"])
+    name = f"Star_Report_Sales_{dt.datetime.strptime(month, '%Y-%m'):%B_%Y}.csv"
+    from fastapi.responses import Response
+    return Response(buf.getvalue(), media_type="text/csv", headers={"Content-Disposition": f'attachment; filename="{name}"'})
 
 
 def check_secret(x):
@@ -226,7 +269,11 @@ def order_info(oid: str, x_secret: str = Header(None)):
 async def link(req: Request, x_secret: str = Header(None)):
     check_secret(x_secret)
     b = await req.json()
-    q("update orders set payment_id=? where id=?", b["paymentId"], b["orderId"])
+    t = q("select type from orders where id=?", b["orderId"])
+    if not t:
+        raise HTTPException(404, "Order not found")
+    # Wix has just charged the price from /api/order, so record that amount
+    q("update orders set payment_id=?, amount=? where id=?", b["paymentId"], PRICES[t[0][0]], b["orderId"])
     return {"ok": True}
 
 @app.post("/api/paid")
@@ -238,6 +285,7 @@ async def paid(req: Request, x_secret: str = Header(None)):
     if not r:
         raise HTTPException(404, "No order for this payment")
     oid, status = r[0]
+    q("update orders set paid_at=coalesce(paid_at, ?) where id=?", time.time(), oid)
     if status in ("preview", "error"):
         q("update orders set status='writing', done=0, total=1, error=null where id=?", oid)
         threading.Thread(target=run_job, args=(oid,), daemon=True).start()
