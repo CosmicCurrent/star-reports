@@ -189,6 +189,27 @@ def cleanup():
             pass
     q("delete from orders where created<?", cutoff)
 
+@app.get("/admin", response_class=HTMLResponse)
+def admin(key: str = ""):
+    """Bex's order list: bookmark /admin?key=YOUR_SECRET"""
+    check_secret(key)
+    rows = q("select id,type,input,status,created,payment_id from orders where status!='preview' order by created desc limit 300")
+    week = q("select count(*) from orders where created>?", time.time() - 7 * 86400)[0][0]
+    tr = ""
+    for oid, t, inp, st, cr, pid in rows:
+        i = json.loads(inp)
+        when = dt.datetime.fromtimestamp(cr, dt.timezone.utc).astimezone().strftime("%d %b %Y %H:%M")
+        dl = f'<a href="/api/download/{oid}">PDF</a>' if st == "ready" else ""
+        tr += (f"<tr><td>{when}</td><td>{NAMES[t]}</td><td>£{PRICES[t]}</td><td>{i.get('name','')}</td><td>{i.get('email','')}</td>"
+               f"<td>{ {'ready': '✅ Delivered', 'writing': '✍️ Writing', 'error': '⚠️ Problem'}.get(st, st)}</td><td>{dl}</td></tr>")
+    total = sum(PRICES[r[1]] for r in rows)
+    return f"""<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Star Report Orders</title>
+<style>body{{font-family:Georgia,serif;background:#f6eefa;color:#2d2433;padding:20px}}h1{{color:#8a2be2}}table{{border-collapse:collapse;width:100%;background:#fff}}
+th{{background:#f7a8dc;text-align:left;padding:8px}}td{{padding:7px 8px;border-bottom:1px solid #ecdcef;font-size:14px}}.box{{background:#fff;padding:12px 16px;border-radius:12px;display:inline-block;margin:0 10px 16px 0}}</style>
+<h1>Star Report Orders</h1><div class="box"><b>{len(rows)}</b> paid readings</div><div class="box"><b>£{total}</b> in sales</div><div class="box"><b>{week}</b> sneak peeks in the last 7 days</div>
+<table><tr><th>Date</th><th>Reading</th><th>Price</th><th>Name</th><th>Email</th><th>Status</th><th></th></tr>{tr or '<tr><td colspan=7>No orders yet</td></tr>'}</table>"""
+
+
 def check_secret(x):
     if x != SECRET:
         raise HTTPException(403, "Forbidden")
