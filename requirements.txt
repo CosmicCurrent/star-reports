@@ -1,0 +1,7 @@
+fastapi==0.165.0
+uvicorn==0.54.0
+httpx==0.29.0
+pyswisseph==2.10.3.2
+geonamescache==3.0.2
+pypdf==6.17.0
+playwright==1.63.0

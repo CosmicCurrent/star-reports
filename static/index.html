@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your Star Report</title>
+<style>
+@font-face { font-family: Vibes; src: url(/fonts/GreatVibes-Regular.ttf); }
+@font-face { font-family: Lora; src: url(/fonts/lora-latin-400-normal.woff2); }
+@font-face { font-family: Lora; font-weight: 700; src: url(/fonts/lora-latin-700-normal.woff2); }
+@font-face { font-family: Cinzel; src: url(/fonts/cinzel-latin-600-normal.woff2); }
+:root { --purple: #5b2f91; --violet: #8a2be2; --pink: #e04fa8; --soft: #f6eefa; --line: #ecdcef; --ink: #2d2433; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Lora, Georgia, serif; color: var(--ink); background: linear-gradient(160deg, #efe4f7, #fbeef7 55%, #ece6fb); min-height: 100vh; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 28px 18px 60px; }
+h1, h2 { font-family: Vibes, cursive; font-weight: normal; color: var(--violet); text-align: center; margin: 0 0 6px; }
+h1 { font-size: 52px; } h2 { font-size: 38px; }
+.sub { text-align: center; color: #6b5a85; margin: 0 0 22px; }
+.card { background: #fffdfb; border-radius: 18px; padding: 24px; box-shadow: 0 10px 30px rgba(91,47,145,.10); margin-bottom: 18px; }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.choice { border: 2px solid var(--line); border-radius: 14px; padding: 16px; cursor: pointer; background: #fff; text-align: center; transition: .2s; }
+.choice:hover, .choice.on { border-color: var(--pink); background: #fff5fb; }
+.choice b { font-family: Cinzel, serif; color: var(--purple); display: block; margin-bottom: 6px; font-size: 14px; letter-spacing: .5px; }
+.choice span { font-size: 13px; color: #6b5a85; }
+label { display: block; font-weight: 700; color: var(--purple); margin: 14px 0 6px; font-size: 14px; }
+input, select, textarea { width: 100%; padding: 11px 12px; border: 1.5px solid var(--line); border-radius: 10px; font: inherit; background: #fff; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--pink); }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.hint { font-size: 12.5px; color: #7d6b90; margin-top: 5px; line-height: 1.45; }
+.ac { position: relative; } .ac ul { position: absolute; z-index: 5; left: 0; right: 0; list-style: none; margin: 4px 0 0; padding: 4px; background: #fff; border: 1.5px solid var(--line); border-radius: 10px; box-shadow: 0 8px 20px rgba(0,0,0,.08); }
+.ac li { padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 14px; } .ac li:hover { background: var(--soft); }
+.pill { display: flex; gap: 8px; flex-wrap: wrap; } .pill button { flex: 1; min-width: 120px; padding: 10px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; font: inherit; cursor: pointer; color: var(--purple); }
+.pill button.on { border-color: var(--pink); background: #fff0f8; font-weight: 700; }
+.btn { display: block; width: 100%; margin-top: 22px; padding: 15px; border: 0; border-radius: 40px; background: linear-gradient(90deg, #b44fe0, var(--pink)); color: #fff; font: 700 17px Lora, serif; cursor: pointer; box-shadow: 0 6px 18px rgba(224,79,168,.3); }
+.btn:disabled { opacity: .6; cursor: wait; }
+.err { color: #c0264f; margin-top: 12px; font-size: 14px; text-align: center; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; } th { background: #f7a8dc; text-align: left; padding: 8px; } td { padding: 7px 8px; border-bottom: 1px solid var(--line); }
+tr:nth-child(even) td { background: var(--soft); }
+.peek h3 { font-family: Vibes, cursive; font-weight: normal; font-size: 34px; color: #4a2b6e; text-align: center; margin: 26px 0 8px; }
+.peek .title { background: #f7a8dc; font-weight: 700; padding: 1px 5px; }
+.peek h4 { color: #c2368f; margin: 16px 0 6px; } .peek p, .peek li { line-height: 1.65; } .peek li { margin-bottom: 6px; }
+.locked li { list-style: none; padding: 9px 12px; margin: 6px 0; background: var(--soft); border-radius: 10px; filter: blur(.3px); color: #7d6b90; }
+.locked li::before { content: "✦ "; color: var(--pink); }
+.stars { display: flex; justify-content: center; gap: 10px; margin: 26px 0 10px; }
+.stars span { font-size: 34px; color: #e6d6f2; transition: color .6s, transform .6s; } .stars span.lit { color: #e8b84a; transform: scale(1.15); text-shadow: 0 0 12px #f5d98a; }
+.bar { height: 12px; background: #efe3f6; border-radius: 10px; overflow: hidden; } .bar div { height: 100%; width: 3%; background: linear-gradient(90deg, #b44fe0, var(--pink)); transition: width 1s; }
+.center { text-align: center; } .hide { display: none; }
+.spin { display: inline-block; animation: tw 1.4s infinite ease-in-out; } @keyframes tw { 50% { opacity: .3; transform: scale(.8); } }
+</style></head>
+<body><div class="wrap">
+
+<section id="s1">
+  <h1>Your Star Report</h1>
+  <p class="sub">Choose your reading, enter your birth details and receive a free sneak peek of your chart.</p>
+  <div class="card"><div class="choices" id="choices"></div></div>
+</section>
+
+<section id="s2" class="hide">
+  <h2 id="formTitle"></h2>
+  <div class="card" style="background:#fff5fb"><div id="desc" style="line-height:1.7"></div><p id="descPrice" style="margin:10px 0 0;font-weight:700;color:#c2368f"></p></div>
+  <div class="card">
+    <label>First name</label><input id="name" autocomplete="given-name">
+    <label>Email address</label><input id="email" type="email" autocomplete="email"><div class="hint">So we can send your full reading to you.</div>
+    <div class="row">
+      <div><label>Date of birth</label><input id="date" type="date"></div>
+      <div><label>Time of birth</label><input id="time" type="time"></div>
+    </div>
+    <div class="hint">Your exact birth time matters, as it decides your Rising sign and houses. Your birth certificate or a family member may have it.</div>
+    <label>Place of birth</label><div class="ac"><input id="birth_place_q" placeholder="Start typing a town or city" autocomplete="off"><ul id="birth_place_l" class="hide"></ul></div>
+    <div class="hint">If your town is not listed, choose the nearest larger town.</div>
+
+    <div id="zodiacBox">
+      <label>Zodiac</label>
+      <div class="pill" id="zodiac"><button data-v="tropical" class="on">Tropical</button><button data-v="sidereal">Sidereal</button></div>
+      <div class="hint">Tropical is the zodiac most astrologers in the West use, based on the seasons. Sidereal follows the constellations as they sit in the sky today.</div>
+    </div>
+    <div id="housesBox">
+      <label>House system</label>
+      <div class="pill" id="houses"><button data-v="whole" class="on">Whole Sign</button><button data-v="placidus">Placidus</button></div>
+      <div class="hint"><b>Whole Sign</b> is the ancient method, where each sign of your chart becomes one whole house, giving a clear and simple layout. <b>Placidus</b> is the modern method most popular today, where houses are measured from the exact time and place of your birth, so they can vary in size.</div>
+    </div>
+    <div id="pastNote" class="hint hide">Past life readings are always calculated with the sidereal zodiac and Whole Sign houses.</div>
+
+    <div id="srBox" class="hide">
+      <label>Which birthday is this reading for?</label><select id="sr_year"></select>
+      <label>Where are you (or were you) on that birthday?</label><div class="ac"><input id="sr_place_q" placeholder="Start typing a town or city" autocomplete="off"><ul id="sr_place_l" class="hide"></ul></div>
+      <div class="hint">Your solar return chart is cast for where you are on your birthday.</div>
+    </div>
+    <div id="bizBox" class="hide">
+      <label>Tell me about your business and your goals</label>
+      <textarea id="goals" rows="6" placeholder="What you do, who it is for, and what you would love to achieve or change over the next year."></textarea>
+    </div>
+    <button class="btn" id="go">See my free sneak peek ✦</button>
+    <div class="err" id="err1"></div>
+  </div>
+  <p class="center"><a href="#" id="back" style="color:#8a2be2">← Choose a different reading</a></p>
+</section>
+
+<section id="s3" class="hide">
+  <h2>Your Sneak Peek</h2>
+  <p class="sub" id="peekSub"></p>
+  <div class="card"><h2 style="font-size:32px" id="tableTitle">Your Chart</h2><div id="table"></div></div>
+  <div class="card peek" id="peek"></div>
+  <div class="card">
+    <h2 style="font-size:32px">Your full reading includes</h2>
+    <ul class="locked" id="locked"></ul>
+    <button class="btn" id="buy"></button>
+    <div class="hint center" style="margin-top:10px">Written for you in a few minutes and delivered as a beautiful PDF to download and keep.</div>
+    <div class="err" id="err2"></div>
+  </div>
+</section>
+
+<section id="s4" class="hide">
+  <div class="card center">
+    <h2>Writing your star report</h2>
+    <div class="stars" id="starRow"></div>
+    <div class="bar"><div id="barFill"></div></div>
+    <p class="hint" id="progressText" style="margin-top:12px">Gathering your stars...</p>
+  </div>
+</section>
+
+<section id="s5" class="hide">
+  <div class="card center">
+    <h2>Your reading is ready</h2>
+    <p>Thank you so much. Your reading has been written just for you.</p>
+    <a class="btn" id="dl" style="text-decoration:none" target="_blank">Download my reading ✦</a>
+    <p class="hint">We have also sent a copy to your email.</p>
+  </div>
+</section>
+
+</div>
+<script>
+const $ = id => document.getElementById(id);
+let CFG, TYPE, ORDER, PLACES = {};
+const DESC = {
+  birth: `<p>Have you ever wondered why you feel things so deeply, why certain patterns keep showing up in your life, or what you are truly here to do? Your birth chart holds those answers. It is a map of the sky at the exact moment you took your first breath, and it is completely unique to you.</p>
+<p>Your Birth Chart Reading is around 90 beautifully designed pages written just for you, exploring your Sun, Moon and Rising, all twelve houses, the North and South Nodes, Chiron, Lilith, your Midheaven, your hermetic lots, every aspect in your chart and your elemental balance.</p>
+<p>Everything is explained in a warm, easy to follow way, so you never need any astrology knowledge to enjoy it. Each section is full of practical ways to use your chart in everyday life, from your relationships and your work to your self care and the little rituals that help you feel most like yourself. It is the kind of reading you will come back to again and again.</p>`,
+  pastlife: `<p>Do you ever feel drawn to a certain place or time in history, carry fears you cannot explain, or meet someone and feel as though you have known them forever? Your soul has a story, and your chart holds the memory of it.</p>
+<p>Your Past Life Reading is around 90 beautifully designed pages, calculated in sidereal astrology, the system most closely aligned with the stars as they sit in the sky. It explores your soul's origins, the gifts and patterns you have carried with you, your Sun, Moon and Rising as past life roles, your planets and houses, Chiron, Lilith and your karmic pathway through the Nodes, along with your soul archetypes, the karmic loops you are ready to release and your soul contract for this lifetime.</p>
+<p>It is written gently and with so much care, with healing practices and journal prompts throughout, so you can understand where you have come from and step into this lifetime feeling lighter, clearer and more at peace with who you are.</p>`,
+  solar: `<p>Every year on or around your birthday, the Sun returns to the exact place it was when you were born, and that moment creates a brand new chart for your year ahead. Astrologers call it your Solar Return, and it is like a personal forecast for the next twelve months.</p>
+<p>Your Solar Return Reading is around 40 beautifully designed pages covering the core focus of your year, how each planet will play out in your everyday life, the deeper karmic markers of the year and a side by side comparison with your birth chart, so you can see exactly what is shifting for you.</p>
+<p>It also includes a month by month guide with a focus list for each month, so you can check in throughout the year and always know where to put your energy. It is the perfect birthday gift to yourself, or to someone you love, and a lovely way to step into your new year with confidence and intention.</p>`,
+  business: `<p>You have the dream, the passion and the ideas, and your birth chart shows you the way you are naturally made to succeed. This reading is built entirely around your own business and your own goals, so everything in it is about you and where you want to go.</p>
+<p>You tell me what you do and what you would love to achieve, and your Business Reading answers it in around 55 beautifully designed pages. It includes your goals answered in brief, a full chapter for each goal, your natural gifts, money and pricing, social media and marketing with content ideas and ready to use captions written for your chart, your ideal clients, your purpose, looking after yourself so you avoid burnout and your best dates ahead.</p>
+<p>Every chapter ends with clear, practical steps you can start this week, so you finish reading with a plan you are excited to put into action. It is like having an astrologer and a business mentor in one, and a reading you will return to every time you need clarity or a boost of confidence.</p>`,
+};
+const INFO = {
+  birth: ["Birth Chart Reading", "Your full birth chart, hermetic lots and aspects"],
+  pastlife: ["Past Life Reading", "Your soul's story, read in sidereal astrology"],
+  solar: ["Solar Return Reading", "Your year ahead, from one birthday to the next"],
+  business: ["Business Reading", "Money, marketing and growth, built around your goals"],
+};
+function show(n) { ["s1","s2","s3","s4","s5"].forEach(s => $(s).classList.toggle("hide", s !== n)); tell({action: "bextoft-resize"}); window.scrollTo(0, 0); }
+function tell(m) { try { window.parent.postMessage(m, "*"); } catch (e) {} }
+function pills(id) { $(id).querySelectorAll("button").forEach(b => b.onclick = () => { $(id).querySelectorAll("button").forEach(x => x.classList.remove("on")); b.classList.add("on"); syncHouses(); }); }
+function val(id) { return $(id).querySelector(".on").dataset.v; }
+function syncHouses() { $("housesBox").classList.toggle("hide", TYPE === "pastlife" || TYPE === "business" || (TYPE === "birth" && val("zodiac") === "sidereal")); }
+function ac(prefix) {
+  const inp = $(prefix + "_q"), list = $(prefix + "_l"); let t;
+  inp.oninput = () => { PLACES[prefix] = null; clearTimeout(t); t = setTimeout(async () => {
+    const r = await fetch("/api/places?q=" + encodeURIComponent(inp.value)); const d = await r.json();
+    list.innerHTML = d.map(p => `<li data-id="${p.id}">${p.label}</li>`).join(""); list.classList.toggle("hide", !d.length);
+    list.querySelectorAll("li").forEach(li => li.onclick = () => { PLACES[prefix] = li.dataset.id; inp.value = li.textContent; list.classList.add("hide"); });
+  }, 200); };
+}
+async function init() {
+  CFG = await (await fetch("/api/config")).json();
+  $("choices").innerHTML = Object.keys(INFO).map(k => `<div class="choice" data-k="${k}"><b>${INFO[k][0]}</b><span>${INFO[k][1]}</span><br><span style="color:#c2368f;font-weight:700">£${CFG.prices[k]}</span></div>`).join("");
+  document.querySelectorAll(".choice").forEach(c => c.onclick = () => pick(c.dataset.k));
+  pills("zodiac"); pills("houses"); ac("birth_place"); ac("sr_place");
+  const y = new Date().getFullYear(); $("sr_year").innerHTML = [y - 1, y, y + 1].map(v => `<option ${v === y ? "selected" : ""}>${v}</option>`).join("");
+  $("back").onclick = e => { e.preventDefault(); show("s1"); };
+  $("go").onclick = preview; $("buy").onclick = buy;
+  const t = new URLSearchParams(location.search).get("type"); if (t && INFO[t]) pick(t);
+  window.addEventListener("message", e => { if (e.data && e.data.action === "bextoft-paid" && e.data.orderId === ORDER) startProgress(); if (e.data && e.data.action === "bextoft-payment-failed") $("err2").textContent = "The payment did not go through. Please try again."; });
+  $("starRow").innerHTML = "★".repeat(12).split("").map(s => `<span>${s}</span>`).join("");
+}
+function pick(k) {
+  TYPE = k; $("formTitle").textContent = "Your " + CFG.names[k];
+  $("desc").innerHTML = DESC[k]; $("descPrice").textContent = "£" + CFG.prices[k] + ", delivered as a beautiful PDF to download and keep. Start with a free sneak peek below.";
+  $("zodiacBox").classList.toggle("hide", k !== "birth"); $("pastNote").classList.toggle("hide", k !== "pastlife");
+  $("srBox").classList.toggle("hide", k !== "solar"); $("bizBox").classList.toggle("hide", k !== "business"); syncHouses(); show("s2");
+}
+async function preview() {
+  $("err1").textContent = ""; const b = $("go"); b.disabled = true; b.innerHTML = '<span class="spin">✦</span> Reading your stars...';
+  const body = { type: TYPE, name: $("name").value, email: $("email").value, date: $("date").value, time: $("time").value, birth_place: PLACES.birth_place || "",
+    zodiac: TYPE === "birth" ? val("zodiac") : "tropical", houses: val("houses"), sr_year: $("sr_year").value, sr_place: PLACES.sr_place || "", goals: $("goals").value };
+  if (!body.birth_place) { $("err1").textContent = "Please choose your place of birth from the list."; b.disabled = false; b.textContent = "See my free sneak peek ✦"; return; }
+  if (TYPE === "solar" && !body.sr_place) { $("err1").textContent = "Please choose your birthday location from the list."; b.disabled = false; b.textContent = "See my free sneak peek ✦"; return; }
+  if (!/^\S+@\S+\.\S+$/.test(body.email)) { $("err1").textContent = "Please enter your email address."; b.disabled = false; b.textContent = "See my free sneak peek ✦"; return; }
+  try {
+    const r = await fetch("/api/preview", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    const d = await r.json(); if (!r.ok) throw new Error(d.detail || "Something went wrong");
+    ORDER = d.order_id; render(d); show("s3");
+  } catch (e) { $("err1").textContent = e.message; }
+  b.disabled = false; b.textContent = "See my free sneak peek ✦";
+}
+function render(d) {
+  const t = d.table, sr = TYPE === "solar";
+  $("peekSub").textContent = sr ? `Your Sun returns on ${d.return_moment}.` : `${t.zodiac[0].toUpperCase() + t.zodiac.slice(1)} zodiac, ${t.houses} houses`;
+  $("tableTitle").textContent = sr ? "Your Birth Chart and Solar Return" : "Your Birth Chart";
+  let h = `<table><tr><th>Placement</th>${sr ? "<th>Birth Chart</th><th>Solar Return</th>" : "<th>Sign</th><th>Degree</th><th>House</th>"}</tr>`;
+  t.rows.forEach(r => h += sr ? `<tr><td>${r.body}</td><td>${r.natal}</td><td>${r.sign} ${r.degree}, ${r.house}${r.rx ? " (Rx)" : ""}</td></tr>`
+                              : `<tr><td>${r.body}${r.rx ? " (Rx)" : ""}</td><td>${r.sign}</td><td>${r.degree}</td><td>${r.house}</td></tr>`);
+  h += "</table>";
+  if (t.lots.length) { h += `<h2 style="font-size:28px;margin-top:18px">Your Hermetic Lots</h2><table><tr><th>Lot</th><th>Sign</th><th>Degree</th><th>House</th></tr>`; t.lots.forEach(l => h += `<tr><td>Lot of ${l.lot}</td><td>${l.sign}</td><td>${l.degree}</td><td>${l.house}</td></tr>`); h += "</table>"; }
+  $("table").innerHTML = h; $("peek").innerHTML = d.preview;
+  $("locked").innerHTML = d.locked.map(x => `<li>${x}</li>`).join("");
+  $("buy").textContent = `Unlock my full ${d.name} · £${d.price}`;
+}
+function buy() { $("err2").textContent = ""; if (window.parent === window) { $("err2").textContent = "Payments open on the Bextoft website."; return; } tell({ action: "bextoft-buy", orderId: ORDER }); }
+function startProgress() {
+  show("s4"); const msgs = ["Gathering your stars...", "Reading your planets...", "Exploring your houses...", "Weaving in your aspects...", "Adding a sprinkle of stardust...", "Making your reading beautiful..."];
+  const tick = async () => {
+    const d = await (await fetch("/api/status/" + ORDER)).json(); const pct = Math.max(3, Math.round(100 * d.done / d.total));
+    $("barFill").style.width = pct + "%"; const lit = Math.round(12 * pct / 100);
+    document.querySelectorAll("#starRow span").forEach((s, i) => s.classList.toggle("lit", i < lit));
+    $("progressText").textContent = msgs[Math.min(msgs.length - 1, Math.floor(pct / 17))];
+    if (d.status === "ready") { $("dl").href = d.download; show("s5"); tell({ action: "bextoft-ready", orderId: ORDER }); return; }
+    if (d.status === "error") { $("progressText").textContent = "Something went wrong while writing. Please contact Bex and she will sort it straight away."; return; }
+    setTimeout(tick, 2500);
+  }; tick();
+}
+init();
+</script></body></html>
