@@ -163,6 +163,7 @@ async def preview(req: Request):
     ip = req.headers.get("x-forwarded-for", req.client.host if req.client else "").split(",")[0]
     if q("select count(*) from orders where ip=? and created>?", ip, time.time() - 86400)[0][0] >= PREVIEWS_PER_IP_PER_DAY:
         raise HTTPException(429, "You have made a lot of previews today. Please try again tomorrow.")
+    cleanup()
     oid = uuid.uuid4().hex[:16]
     o = {"id": oid, "type": t, "input": {k: (str(v)[:2000]) for k, v in i.items()}}
     ch, natal = charts(o)
@@ -177,6 +178,16 @@ async def preview(req: Request):
     if t == "solar":
         m = ch["return_moment"]; extra["return_moment"] = m.strftime("%d %B %Y at %H:%M")
     return {"order_id": oid, "table": table_json(ch, natal), "preview": html, "locked": LOCKED[t], "price": PRICES[t], "name": NAMES[t], **extra}
+
+def cleanup():
+    """Delete orders and readings older than 12 months."""
+    cutoff = time.time() - 365 * 86400
+    for (oid,) in q("select id from orders where created<?", cutoff):
+        try:
+            os.remove(os.path.join(DATA, "pdf", f"{oid}.pdf"))
+        except FileNotFoundError:
+            pass
+    q("delete from orders where created<?", cutoff)
 
 def check_secret(x):
     if x != SECRET:

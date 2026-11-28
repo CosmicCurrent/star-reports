@@ -87,6 +87,13 @@ tr:nth-child(even) td { background: var(--soft); }
       <label>Tell me about your business and your goals</label>
       <textarea id="goals" rows="6" placeholder="What you do, who it is for, and what you would love to achieve or change over the next year."></textarea>
     </div>
+    <label style="display:flex;gap:10px;align-items:flex-start;font-weight:normal;color:#2d2433;margin-top:18px"><input type="checkbox" id="agree" style="width:auto;margin-top:4px">
+      <span style="font-size:13.5px;line-height:1.5">I agree to the <a href="#" id="termsLink" style="color:#8a2be2">terms and privacy note</a>. I understand my reading is digital content made for me as soon as I pay, so once it starts being written I lose my 14 day right to cancel.</span></label>
+    <div id="terms" class="hide hint" style="background:#f6eefa;border-radius:10px;padding:14px;margin-top:10px;font-size:13px">
+      <p><b>Your reading.</b> Readings are written for you by Bex Tofts Astrologer (Bextoft Spiritual Guidance, a UK sole trader) using software built on her own writing and astrology, and delivered as a PDF to download. Astrology is offered as guidance and for personal insight. It is no substitute for medical, legal, financial or other professional advice, and you are always free to make your own choices.</p>
+      <p><b>Cancelling.</b> Because your reading is created as soon as you pay, you agree that it starts straight away and that your 14 day cancellation right ends once it begins. If something goes wrong and your reading does not arrive, or there is a fault with it, email becky_tofts@live.com and it will be put right or refunded.</p>
+      <p><b>Your details.</b> Your name, email, birth date, time and place (and, for business readings, what you share about your business) are used only to calculate your chart and write your reading. They are processed by our service providers Railway (hosting) and Anthropic (writing technology), which may be outside the UK, and payments are handled by Wix. Your details and reading are kept for up to 12 months so a copy can be resent if you need it, then deleted. They are never sold or used for marketing without your permission. To ask for a copy of your data or for it to be deleted sooner, email becky_tofts@live.com.</p>
+    </div>
     <button class="btn" id="go">See my free sneak peek ✦</button>
     <div class="err" id="err1"></div>
   </div>
@@ -171,6 +178,7 @@ async function init() {
   const y = new Date().getFullYear(); $("sr_year").innerHTML = [y - 1, y, y + 1].map(v => `<option ${v === y ? "selected" : ""}>${v}</option>`).join("");
   $("back").onclick = e => { e.preventDefault(); show("s1"); };
   $("go").onclick = preview; $("buy").onclick = buy;
+  $("termsLink").onclick = e => { e.preventDefault(); $("terms").classList.toggle("hide"); tell({action: "bextoft-resize"}); };
   const t = new URLSearchParams(location.search).get("type"); if (t && INFO[t]) pick(t);
   window.addEventListener("message", e => { if (e.data && e.data.action === "bextoft-paid" && e.data.orderId === ORDER) startProgress(); if (e.data && e.data.action === "bextoft-payment-failed") $("err2").textContent = "The payment did not go through. Please try again."; });
   $("starRow").innerHTML = "★".repeat(12).split("").map(s => `<span>${s}</span>`).join("");
@@ -187,6 +195,7 @@ async function preview() {
     zodiac: TYPE === "birth" ? val("zodiac") : "tropical", houses: val("houses"), sr_year: $("sr_year").value, sr_place: PLACES.sr_place || "", goals: $("goals").value };
   if (!body.birth_place) { $("err1").textContent = "Please choose your place of birth from the list."; b.disabled = false; b.textContent = "See my free sneak peek ✦"; return; }
   if (TYPE === "solar" && !body.sr_place) { $("err1").textContent = "Please choose your birthday location from the list."; b.disabled = false; b.textContent = "See my free sneak peek ✦"; return; }
+  if (!$("agree").checked) { $("err1").textContent = "Please tick the box to agree to the terms."; b.disabled = false; b.textContent = "See my free sneak peek ✦"; return; }
   if (!/^\S+@\S+\.\S+$/.test(body.email)) { $("err1").textContent = "Please enter your email address."; b.disabled = false; b.textContent = "See my free sneak peek ✦"; return; }
   try {
     const r = await fetch("/api/preview", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
