@@ -281,8 +281,11 @@ def plan_solar_return(sr, natal):
         s.append(("text", None, prompt + f" About {words} words.", words * 3 + 1000))
     def D(label):
         s.append(("divider", label, None, 0))
-    T(f"Write <h3>Introduction to Your Solar Return Year</h3> with a title line. Briefly explain what a Solar Return is (the chart for the exact moment the Sun returns to its birth position, cast for where you are on your birthday), "
-      f"then give a flowing overview of the year {m.year} to {m.year + 1} from the main placements. No sub headings.", 900)
+    T(f"Write <h3>Introduction to Your Solar Return Year</h3> with NO title line, in Bex's own solar return style. Do not explain what a Solar Return is and do not open with the client's name. "
+      f"Open straight into the year: 'Your Solar Return chart for {m.strftime('%B %Y')} opens a year of ...' naming the big themes, followed by one short line of genuine excitement such as '... this is going to be such a special year for you!'. "
+      "Then say what the Solar Return Rising sign sets as the tone of the year. Then one paragraph each for the Sun, the Moon and the main planets or groups of planets, each opening with the placement itself "
+      "(e.g. 'The Moon in Virgo in the 8th house brings an emotional focus on ...'). Finish with a paragraph starting 'Overall, this Solar Return describes a year of ...' and ending with how they are likely to feel by their next birthday. "
+      "No sub headings, no aspects jargon.", 750)
     D("Sun, Moon and Rising")
     for body, label in [("Sun", "Sun"), ("Moon", "Moon"), ("Ascendant", "Rising")]:
         p = pl[body]
