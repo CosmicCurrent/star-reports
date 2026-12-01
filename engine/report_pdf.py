@@ -80,12 +80,13 @@ def doc(body):
     return f'<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body class="{BODY_CLASS[0]}">{body}</body></html>'
 
 
-def cover(ch, name, date_str, title=None, subtitle=None):
+def cover(ch, name, date_str, title=None, subtitle=None, hide_big3=False):
     pl = {p["body"]: p for p in ch["placements"]}
+    big3 = f'''<div class="big3"><span><b>☉&#xFE0E;</b>{pl['Sun']['sign']}</span><span><b>☽&#xFE0E;</b>{pl['Moon']['sign']}</span><span><b>AS</b>{pl['Ascendant']['sign']}</span></div>'''
     return f"""<section class="full cover"><h1>{title or ("Your " + ("Sidereal " if ch['zodiac']=='sidereal' else "") + "Astrology<br>Report")}</h1>
 <div style="display:flex;justify-content:center;margin-top:14mm">{moon(260,'m1')}</div>
 <div class="name">{name.upper()}</div><div class="date">{subtitle or date_str}</div>
-<div class="big3"><span><b>☉&#xFE0E;</b>{pl['Sun']['sign']}</span><span><b>☽&#xFE0E;</b>{pl['Moon']['sign']}</span><span><b>AS</b>{pl['Ascendant']['sign']}</span></div>
+{"" if hide_big3 else big3}
 <div class="deco" style="left:8mm;bottom:8mm">{gold_scatter(150,136,'g1')}</div>
 <div class="deco" style="right:6mm;top:6mm;transform:rotate(180deg)">{gold_scatter(120,110,'g2')}</div></section>"""
 
@@ -126,7 +127,7 @@ async def build(ch, name, date_str, sections, path, title=None, theme='', table_
     BODY_CLASS[0] = theme
     from pypdf import PdfReader, PdfWriter
     from playwright.async_api import async_playwright
-    parts = [("full", cover(ch, name, date_str, title, subtitle))] + ([] if skip_table else [("text", compare_table(ch, natal) if natal else chart_table(ch, table_title))])
+    parts = [("full", cover(ch, name, date_str, title, subtitle, hide_big3=natal is not None))] + ([] if skip_table else [("text", compare_table(ch, natal) if natal else chart_table(ch, table_title))])
     buf, n = [], 0
     for kind, label, html in sections:
         if kind == "divider":
