@@ -40,6 +40,7 @@ def db():
         c.execute("alter table orders add column amount real")
     if "paid_at" not in cols:
         c.execute("alter table orders add column paid_at real")
+    c.execute("create table if not exists errors (at real, path text, error text)")
     c.commit()
     return c
 
@@ -56,6 +57,22 @@ def get_order(oid):
         raise HTTPException(404, "Order not found")
     k = ["id", "type", "input", "preview", "status", "done", "total", "payment_id", "error"]
     o = dict(zip(k, r[0])); o["input"] = json.loads(o["input"]); return o
+
+# ---------- errors ----------
+import traceback
+from fastapi.exceptions import RequestValidationError
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+
+@app.exception_handler(Exception)
+async def on_error(request: Request, exc: Exception):
+    """Any crash comes back as JSON with a friendly message, and is logged for the orders page."""
+    try:
+        q("insert into errors values (?,?,?)", time.time(), request.url.path, traceback.format_exc()[-1500:])
+    except Exception:
+        pass
+    return JSONResponse({"detail": "Something went wrong on our side. Please try again in a minute, and if it happens again, message Bex."}, status_code=500)
+
 
 # ---------- places ----------
 GC = geonamescache.GeonamesCache()
@@ -171,6 +188,10 @@ async def preview(req: Request):
     if q("select count(*) from orders where ip=? and created>?", ip, time.time() - 86400)[0][0] >= PREVIEWS_PER_IP_PER_DAY:
         raise HTTPException(429, "You have made a lot of previews today. Please try again tomorrow.")
     cleanup()
+    try:
+        dt.datetime.strptime(f"{str(i['date']).strip()} {str(i['time']).strip()[:5]}", "%Y-%m-%d %H:%M")
+    except ValueError:
+        raise HTTPException(400, "Please check your date and time of birth.")
     oid = uuid.uuid4().hex[:16]
     o = {"id": oid, "type": t, "input": {k: (str(v)[:2000]) for k, v in i.items()}}
     ch, natal = charts(o)
@@ -180,7 +201,8 @@ async def preview(req: Request):
                                      {"pastlife": G.PAST_LIFE_VOICE, "solar": G.SR_VOICE, "business": G.BIZ_VOICE_OLD}.get(t, ""))
     (secs, _) = await G.polish([("text", None, html)], API_KEY)
     html = secs[0][2]
-    q("insert into orders values (?,?,?,?,?,?,?,?,?,?,?)", oid, t, json.dumps(o["input"]), html, "preview", 0, 0, None, time.time(), ip, None)
+    q("insert into orders (id,type,input,preview,status,done,total,payment_id,created,ip,error) values (?,?,?,?,?,?,?,?,?,?,?)",
+      oid, t, json.dumps(o["input"]), html, "preview", 0, 0, None, time.time(), ip, None)
     extra = {}
     if t == "solar":
         m = ch["return_moment"]; extra["return_moment"] = m.strftime("%d %B %Y at %H:%M")
@@ -229,7 +251,16 @@ th{{background:#f7a8dc;text-align:left;padding:8px}}td{{padding:7px 8px;border-b
 .btn{{display:inline-block;background:#e04fa8;color:#fff;text-decoration:none;padding:8px 14px;border-radius:20px;margin:0 8px 8px 0}}</style>
 <h1>Star Report Orders</h1><div class="box"><b>{len(rows)}</b> paid readings</div><div class="box"><b>£{total:.2f}</b> in sales</div><div class="box"><b>{week}</b> sneak peeks in the last 7 days</div>
 <h2>Monthly spreadsheets for your accounts</h2><p>{links}</p>
+{_errors_html()}
 <table><tr><th>Date</th><th>Reading</th><th>Paid</th><th>Name</th><th>Email</th><th>Status</th><th></th></tr>{tr or '<tr><td colspan=7>No orders yet</td></tr>'}</table>"""
+
+
+def _errors_html():
+    rows = q("select at, path, error from errors order by at desc limit 10")
+    if not rows:
+        return ""
+    items = "".join(f"<li><b>{dt.datetime.fromtimestamp(a, dt.timezone.utc).astimezone(ZoneInfo('Europe/London')):%d %b %H:%M}</b> {p}<pre style='white-space:pre-wrap;font-size:11px'>{(e or '').replace('<','&lt;')[-600:]}</pre></li>" for a, p, e in rows)
+    return f"<h2>Recent problems (send these to Claude)</h2><ul>{items}</ul>"
 
 
 @app.get("/admin/month.csv")

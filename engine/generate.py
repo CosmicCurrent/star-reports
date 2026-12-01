@@ -225,8 +225,11 @@ BANNED = re.compile(r"\b(rather than|instead of|not just|not only|not merely|isn
 
 
 async def polish(sections, key):
-    """see below"""
-    return await _polish(sections, key)
+    """Rewrite contrast phrases; never let this tidy-up step break a reading."""
+    try:
+        return await _polish(sections, key)
+    except Exception:
+        return sections, 0
 
 
 async def _polish(sections, key):

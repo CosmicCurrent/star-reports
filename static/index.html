@@ -199,7 +199,9 @@ async function preview() {
   if (!/^\S+@\S+\.\S+$/.test(body.email)) { $("err1").textContent = "Please enter your email address."; b.disabled = false; b.textContent = "See my free sneak peek ✦"; return; }
   try {
     const r = await fetch("/api/preview", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-    const d = await r.json(); if (!r.ok) throw new Error(d.detail || "Something went wrong");
+    const raw = await r.text(); let d;
+    try { d = JSON.parse(raw); } catch (e) { throw new Error("Something went wrong on our side. Please try again in a minute, and if it happens again, message Bex."); }
+    if (!r.ok) throw new Error(typeof d.detail === "string" ? d.detail : "Please check your details and try again.");
     ORDER = d.order_id; render(d); show("s3");
   } catch (e) { $("err1").textContent = e.message; }
   b.disabled = false; b.textContent = "See my free sneak peek ✦";

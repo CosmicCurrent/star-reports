@@ -26,7 +26,8 @@ def fmt(lon):
 def calc(date, time, tz, lat, lon, zodiac="tropical", houses="whole"):
     if zodiac == "sidereal":
         houses = "whole"  # sidereal always uses Whole Sign
-    local = datetime.strptime(f"{date} {time}", "%Y-%m-%d %H:%M").replace(tzinfo=ZoneInfo(tz))
+    time = (time or "").strip()[:5]  # some phones send 09:40:00
+    local = datetime.strptime(f"{date.strip()} {time}", "%Y-%m-%d %H:%M").replace(tzinfo=ZoneInfo(tz))
     utc = local.astimezone(ZoneInfo("UTC"))
     jd = swe.julday(utc.year, utc.month, utc.day, utc.hour + utc.minute / 60)
     flags = swe.FLG_SWIEPH | swe.FLG_SPEED
