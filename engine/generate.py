@@ -407,7 +407,7 @@ def plan_business(ch, goals, transits):
 BIZ_VOICE = """
 
 BUSINESS READING STYLE (match Bex's business readings exactly)
-- Written as a personal letter style reading from Becky to the client, warm and chatty ("I loved reading your message", "this made me smile", "we will come back to this"), using their first name now and then.
+- Written as a personal letter style reading from Becky to the client, warm and chatty ("we will come back to this", "this is such a lovely placement"), using their first name now and then. Never thank them for their message, never say you loved reading it, and never say something in their chart made you smile, because the reading is generated straight away.
 - Built around the client's own goals. Use the birth chart to give specific, practical business guidance, and give precise dates from the transit lists provided whenever timing is mentioned (e.g. "on the 7th of January 2027"). Only use dates from the lists provided. Never invent dates.
 - Explain each house, ruler, lot or transit in plain words the first time it appears ("the ruler is like the manager of that department").
 - Every chapter ends with a pink box exactly like this: <div class="howto"><h4>How to use this</h4><ul><li>...</li></ul></div> with 4 to 7 practical steps, each tied to a placement or date.
@@ -447,7 +447,7 @@ def plan_business2(ch, goals_text, goal_qs, exact4, next18, born):
         s.append(("text", None, prompt + G + tr + f" About {words} words.", words * 3 + 1200))
     def D(label):
         s.append(("divider", label, None, 0))
-    T(f"Write <h3>Welcome, {{name}}!</h3> (use their first name). Thank them, say you loved reading their message, then share a couple of chart details that made you smile: {born} "
+    T(f"Write <h3>Welcome, {{name}}!</h3> (use their first name). Open with 'Welcome to your Business Astrology Reading' and one or two sentences on what the reading covers. Do not thank them, do not say you loved reading their message and do not say anything made you smile. Then introduce a couple of chart details with a phrase like 'Two details in your chart stand out straight away': {born} "
       "Then summarise their goals warmly and say every chapter ends with a little pink box called How to use this. Then <h4>How this reading works</h4> (birth chart, houses, rulers as managers, "
       "the Lots, and transits for timing, and a few helpful dates for the year ahead), <h4>A little note about your chart</h4> (Whole Sign houses, the oldest system, each house one whole sign, "
       f"their rising sign is {pl['Ascendant']['sign']}, charts on other apps may show different houses, all dates are in UK time) and <h4>This reading is your guidance</h4> "
