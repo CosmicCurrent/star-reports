@@ -20,6 +20,7 @@ API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
 SECRET = os.environ.get("WIX_SHARED_SECRET", "change-me")
 DATA = os.environ.get("DATA_DIR", os.path.join(HERE, "data"))
 os.makedirs(os.path.join(DATA, "pdf"), exist_ok=True)
+PUBLIC_URL = os.environ.get("PUBLIC_URL", "https://star-reports-production.up.railway.app")
 PRICES = json.loads(os.environ.get("PRICES_GBP", '{"birth": 30, "pastlife": 30, "solar": 30, "business": 50}'))
 NAMES = {"birth": "Birth Chart Reading", "pastlife": "Past Life Astrology Reading",
          "solar": "Solar Return Reading", "business": "Business Astrology Reading"}
@@ -172,6 +173,13 @@ def preview_prompt(o, ch):
 def index():
     return open(os.path.join(HERE, "static", "index.html")).read()
 
+@app.get("/reading/{oid}", response_class=HTMLResponse)
+def reading_page(oid: str):
+    """The link in the customer's email: shows progress, then the download button."""
+    get_order(oid)
+    return open(os.path.join(HERE, "static", "reading.html")).read()
+
+
 @app.get("/api/config")
 def config():
     return {"prices": PRICES, "names": NAMES, "locked": LOCKED}
@@ -321,7 +329,9 @@ async def paid(req: Request, x_secret: str = Header(None)):
     if status in ("preview", "error"):
         q("update orders set status='writing', done=0, total=1, error=null where id=?", oid)
         threading.Thread(target=run_job, args=(oid,), daemon=True).start()
-    return {"ok": True, "orderId": oid}
+    o = get_order(oid)
+    return {"ok": True, "orderId": oid, "email": o["input"].get("email"), "firstName": (o["input"].get("name") or "").strip().split(" ")[0].title(),
+            "readingName": NAMES[o["type"]], "link": f"{PUBLIC_URL}/reading/{oid}"}
 
 @app.get("/api/status/{oid}")
 def status(oid: str):

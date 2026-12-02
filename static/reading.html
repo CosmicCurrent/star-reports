@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your Star Report</title>
+<style>
+@font-face { font-family: Vibes; src: url(/fonts/GreatVibes-Regular.ttf); }
+@font-face { font-family: Lora; src: url(/fonts/lora-latin-400-normal.woff2); }
+@font-face { font-family: Lora; font-weight: 700; src: url(/fonts/lora-latin-700-normal.woff2); }
+body { margin: 0; font-family: Lora, Georgia, serif; color: #2d2433; background: linear-gradient(160deg, #efe4f7, #fbeef7 55%, #ece6fb); min-height: 100vh; }
+.wrap { max-width: 620px; margin: 0 auto; padding: 40px 18px; }
+.card { background: #fffdfb; border-radius: 18px; padding: 28px 24px; box-shadow: 0 10px 30px rgba(91,47,145,.10); text-align: center; }
+h1 { font-family: Vibes, cursive; font-weight: normal; color: #8a2be2; font-size: 46px; margin: 0 0 8px; }
+.stars { display: flex; justify-content: center; gap: 8px; margin: 22px 0 10px; }
+.stars span { font-size: 28px; color: #e6d6f2; transition: color .6s; } .stars span.lit { color: #e8b84a; text-shadow: 0 0 12px #f5d98a; }
+.bar { height: 12px; background: #efe3f6; border-radius: 10px; overflow: hidden; } .bar div { height: 100%; width: 3%; background: linear-gradient(90deg, #b44fe0, #e04fa8); transition: width 1s; }
+.btn { display: inline-block; margin-top: 22px; padding: 15px 30px; border-radius: 40px; background: linear-gradient(90deg, #b44fe0, #e04fa8); color: #fff; font: 700 17px Lora, serif; text-decoration: none; }
+.hint { font-size: 13px; color: #7d6b90; margin-top: 14px; line-height: 1.5; } .hide { display: none; }
+</style></head><body><div class="wrap"><div class="card">
+<h1 id="title">Your Star Report</h1>
+<div id="writing"><p>Your reading is being written. This page will update by itself.</p>
+<div class="stars" id="stars"></div><div class="bar"><div id="fill"></div></div></div>
+<div id="ready" class="hide"><p>Your reading is ready. Thank you so much!</p><a class="btn" id="dl">Download my reading ✦</a>
+<p class="hint">Please save your reading somewhere safe. This link keeps working for 12 months.</p></div>
+<p id="err" class="hint hide">Something went wrong while writing your reading. Please message Bex and she will sort it straight away.</p>
+</div></div>
+<script>
+const id = location.pathname.split("/").pop();
+document.getElementById("stars").innerHTML = "<span>★</span>".repeat(12);
+async function tick() {
+  const r = await fetch("/api/status/" + id); if (!r.ok) { document.getElementById("err").classList.remove("hide"); return; }
+  const d = await r.json(); const pct = Math.max(3, Math.round(100 * d.done / d.total));
+  document.getElementById("fill").style.width = pct + "%";
+  document.querySelectorAll("#stars span").forEach((s, i) => s.classList.toggle("lit", i < Math.round(12 * pct / 100)));
+  if (d.status === "ready") { document.getElementById("writing").classList.add("hide"); document.getElementById("ready").classList.remove("hide"); document.getElementById("dl").href = d.download; return; }
+  if (d.status === "error") { document.getElementById("err").classList.remove("hide"); return; }
+  setTimeout(tick, 3000);
+}
+tick();
+</script></body></html>
