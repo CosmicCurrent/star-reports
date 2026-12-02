@@ -38,10 +38,10 @@ def plan(ch):
     s = []
     s.append(("text", None, f"Write the welcome section for this {zod} birth chart report. Heading: <h3>Welcome to Your {zod.title()} Birth Chart Report</h3>. "
               f"About 450 words. Warmly explain what a birth chart is, what {zod} astrology is and how it differs simply, what the report covers "
-              "(Sun, Moon and Rising, the planets through all twelve houses, the Nodes, Chiron, Lilith, Midheaven, the hermetic lots, the aspects and the elements), "
+              "(Rising, Sun and Moon, the planets through all twelve houses, the Nodes, Chiron, Lilith, Midheaven, the hermetic lots, the aspects and the elements), "
               f"and that it uses {ch['houses']} houses so charts made elsewhere with other settings may look slightly different. "
               "Say the report is guidance to take what resonates and leave the rest. End with how to get the most from it (read slowly, journal, revisit). No sub headings.", 2000))
-    for body, label, words in [("Sun", "Sun", 1300), ("Moon", "Moon", 1300), ("Ascendant", "Rising", 1300)]:
+    for body, label, words in [("Ascendant", "Rising", 1300), ("Sun", "Sun", 1300), ("Moon", "Moon", 1300)]:
         p = pl[body]
         head = f"Your Rising Sign in {p['sign']}" if body == "Ascendant" else f"Your {body} in {p['sign']}"
         extra = "" if body == "Ascendant" else f" Weave in its {ordinal(p['house'])} house placement in its own paragraph."

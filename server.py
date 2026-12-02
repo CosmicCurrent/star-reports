@@ -138,7 +138,7 @@ def table_json(ch, natal=None):
     return {"zodiac": ch["zodiac"], "houses": ch["houses"], "rows": rows, "lots": [] if natal else lots}
 
 LOCKED = {
-    "birth": ["Welcome to your chart", "Sun, Moon and Rising in full", "All twelve houses", "The North and South Nodes", "Chiron", "Lilith",
+    "birth": ["Welcome to your chart", "Rising, Sun and Moon in full", "All twelve houses", "The North and South Nodes", "Chiron", "Lilith",
               "Midheaven", "Your hermetic lots", "Every aspect in your chart", "Your elemental balance"],
     "pastlife": ["The Soul's Origins", "Elemental Balance: The Soul's Alchemy", "The Unprocessed Imprint", "Sun, Moon and Rising as past life roles",
                  "Planets and houses through your lifetimes", "Chiron and Lilith", "The Nodes: your karmic pathway", "Archetypal roles across lifetimes",
@@ -160,7 +160,8 @@ PREVIEW_TASK = {
 def preview_prompt(o, ch):
     pl = {p["body"]: p for p in ch["placements"]}
     parts = []
-    for b, lab in [("Sun", "Sun"), ("Moon", "Moon"), ("Ascendant", "Rising")]:
+    order = [("Ascendant", "Rising"), ("Sun", "Sun"), ("Moon", "Moon")] if o["type"] == "birth" else [("Sun", "Sun"), ("Moon", "Moon"), ("Ascendant", "Rising")]
+    for b, lab in order:
         p = pl[b]
         parts.append(f"{lab} in {p['sign']}" + ("" if b == "Ascendant" else f" in the {ordinal(p['house'])} house"))
     return (f"Write {PREVIEW_TASK[o['type']]}, covering: " + "; ".join(parts) + ". For each one write an <h3> heading (e.g. 'Your Sun in Libra in the 12th House' or 'Your Scorpio Rising'), "
