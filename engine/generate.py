@@ -471,10 +471,22 @@ def plan_business2(ch, goals_text, goal_qs, exact4, next18, born):
           "Then <h4>Start this week</h4> with 3 to 5 specific actions they can take in the next seven days (scripts, captions, offers or steps where useful), then the How to use this box. "
           "Other chapters cover the other goals, so stay focused on this one.", 1200, TR12)
     D("Your Business Gifts")
+    counts = {}
+    for p in ch["placements"]:
+        if p["body"] in ("Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto", "Ascendant"):
+            counts[ELEMENT[p["sign"]]] = counts.get(ELEMENT[p["sign"]], 0) + 1
+    cr = RULERS[pl["Ascendant"]["sign"]].split(" (")[0]
+    BRAND = (f"their personal brand colours worked out from their chart, for their social media, website, products and materials. Explain how the colours were chosen from: the Ascendant in {pl['Ascendant']['sign']}, "
+             f"the chart ruler {cr} in {pl[cr]['sign']}, the Sun in {pl['Sun']['sign']}, the Moon in {pl['Moon']['sign']}, the Lot of Fortune in {lots['Fortune']['sign']}, the Lot of Spirit in {lots['Spirit']['sign']}, "
+             f"and the element balance {json.dumps(counts)}, using the traditional colours of each sign (bold phrase per placement). Then <h4>Your palette</h4> with exactly SIX colours that work well together "
+             "as a modern, usable brand palette, including one dark colour for text. Write each colour as <div class=\"sw\"><span class=\"chip\" style=\"background:#RRGGBB\"></span><div><b>Colour Name</b><br>Hex code: <b>#RRGGBB</b><br>"
+             "one or two sentences on which placement it comes from and how to use it</div></div>. Then <h4>How to use your colours</h4> (the 60, 30, 10 rule as a short list, and saving the hex codes in a Canva brand kit), "
+             "<h4>Fonts to match</h4> (one heading and one text font available free in Canva, chosen to suit their Ascendant), and <h4>Logo and image ideas</h4> (4 or 5 ideas drawn from their chart)")
     core = [
         ("Your Natural Gifts", f"what the 6th house of daily work, the 10th house of career and the Midheaven in {pl['Midheaven']['sign']} say about their natural talents and the work they are made for", 1000),
         ("Money and Pricing", f"the 2nd house, its ruler, Venus, Jupiter and the Lot of Fortune: earning style, pricing and value, income streams that suit them, with a sub heading of specific offer and pricing ideas made for their chart", 1200),
         ("Social Media and Marketing", "the 3rd house, Mercury and the 11th house: their natural voice, content that suits them, selling without feeling salesy, a sub heading with at least 12 specific content ideas, a sub heading with 4 ready to use captions or story scripts written in a voice that suits their chart, and a simple weekly posting rhythm", 1600),
+        ("Your Brand Colours", BRAND, 1100),
         ("How Your Clients Experience You", "the 7th house, the Ascendant and the Moon: what clients love about them and how to keep them loyal", 900),
         ("Your Purpose", "the North and South Nodes and the Lot of Spirit, ending with a section 'Your purpose in one sentence'", 800),
         ("Looking After Yourself", "the 6th and 12th houses, Mars, Saturn and Neptune: energy, boundaries, rest and avoiding burnout", 800),

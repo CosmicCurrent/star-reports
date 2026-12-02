@@ -62,6 +62,9 @@ body {{ margin: 0; font-family: Lora, serif; color: #2d2433; }}
 .textflow .newpage {{ break-before: page; }}
 .howto {{ background: #fde6f4; border-left: 4px solid #e04fa8; border-radius: 6px; padding: 4mm 5mm 2mm; margin: 5mm 0; break-inside: avoid; }}
 .howto h4 {{ margin-top: 0 !important; }}
+.sw {{ display: flex; gap: 5mm; align-items: flex-start; margin: 3mm 0 4mm; break-inside: avoid; }}
+.sw .chip {{ flex: 0 0 22mm; height: 22mm; border-radius: 4mm; border: 1px solid #ecdcef; }}
+.sw div {{ flex: 1; }}
 .textflow table.ct {{ margin-bottom: 4mm; }}
 .textflow .ct td:first-child {{ font-weight: 700; }}
 .signoff {{ text-align: center !important; margin-top: 8mm !important; font-family: Vibes; font-size: 24pt; color: #c2368f; }}
